@@ -125,11 +125,15 @@ installation, input, example, output, and troubleshooting guide.
 
 ## Validation status
 
-This submission candidate has completed external collaborator validation.  Its
-publication gate also verifies clean installations with Python 3.11 and 3.13,
-all four input profiles, Gaussian 16 export, and consumption of the frozen
-SONIC contract by LINK and MORPHEUS.  Changes after the submission freeze must
-be released as a later version.
+The original rc7 submission candidate completed external collaborator validation,
+including clean installations with Python 3.11 and 3.13, all four input profiles,
+Gaussian 16 export, and consumption of the frozen SONIC contract by LINK and
+MORPHEUS. Changes after that submission freeze are released as later versions.
+
+The rc8 wheel is tested on Oracle with Python 3.11 and NumPy 2.4.6: 24 standalone
+tests pass, including the packaged examples and Ag3 rank/symmetry regressions.
+The optional downstream test is skipped when the full MATRIX applications are
+absent; four optimizer-specific atlas tests also require that separate suite.
 
 The downstream probe is a development integration gate, not a runtime
 dependency of the standalone package:

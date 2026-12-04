@@ -4084,6 +4084,10 @@ def _project_gic_block(
     if any(vector is None for vector in source_vectors):
         return None
 
+    # Resolve the full projected span before normalizing cancellation residuals.
+    source_matrix = np.vstack([np.asarray(vector, dtype=float) for vector in source_vectors])
+    source_scale = float(np.linalg.norm(source_matrix, ord=2))
+
     ring_brow_projected: (
         tuple[tuple[FrozenGIC, ...], GICSymmetrizedGroup, tuple[np.ndarray, ...]] | None
     ) = None
@@ -4175,18 +4179,15 @@ def _project_gic_block(
             "I",
             "IH",
         }
-        irrep_candidates: list[np.ndarray] = []
-        for source_vector in source_vectors:
-            assert source_vector is not None
-            projected = _project_vector_for_irrep(
-                source_vector,
-                characters=characters,
-                transforms=transforms,
-            )
-            normalized = _normalized_coefficient_vector_or_none(projected)
-            if normalized is None:
-                continue
-            irrep_candidates.append(normalized)
+        projector = np.tensordot(
+            np.asarray(characters, dtype=float),
+            np.stack(transforms, axis=0),
+            axes=(0, 0),
+        ) / float(len(transforms))
+        irrep_candidates = _projected_coefficient_basis(
+            source_matrix @ projector.T,
+            reference_scale=source_scale * max(1.0, float(np.linalg.norm(projector, ord=2))),
+        )
         projection_candidates = (
             _canonical_basis_for_span(irrep_candidates)
             if canonical_polyhedral_basis
@@ -4758,6 +4759,49 @@ def _project_vector_for_irrep(
         assert transform is not None
         projected += float(character) * (transform @ vector)
     return projected / float(len(transforms))
+
+
+def _projected_coefficient_basis(
+    projected: np.ndarray,
+    *,
+    reference_scale: float,
+) -> list[np.ndarray]:
+    """Resolve a projected span at the precision of its unprojected block.
+
+    Use the source scale also for an entirely forbidden irrep: a tolerance
+    relative only to that projection would promote pure roundoff to rank one.
+    Orthogonalize in the retained SVD coordinates so tiny projected rows cannot
+    amplify discarded singular directions. Preserve source order where possible.
+    """
+
+    _u, singular_values, vh = np.linalg.svd(projected, full_matrices=False)
+    tolerance = np.finfo(float).eps * max(projected.shape) * reference_scale
+    retained = vh[singular_values > tolerance]
+    if not len(retained):
+        return []
+    reduced_basis: list[np.ndarray] = []
+    for row in projected @ retained.T:
+        residual = row.copy()
+        for _pass in range(2):
+            for vector in reduced_basis:
+                residual -= float(residual @ vector) * vector
+        norm = float(np.linalg.norm(residual))
+        if norm <= tolerance:
+            continue
+        reduced_basis.append(residual / norm)
+        if len(reduced_basis) == len(retained):
+            break
+    # A singular direction can be significant collectively while every
+    # remaining source row lies below the block tolerance. Complete exactly
+    # the SVD-certified rank using unit axes in the retained space.
+    if len(reduced_basis) < len(retained):
+        for axis in np.eye(len(retained)):
+            independent = _orthonormal_coefficient_residual_or_none(reduced_basis, axis)
+            if independent is not None:
+                reduced_basis.append(independent)
+            if len(reduced_basis) == len(retained):
+                break
+    return [vector @ retained for vector in reduced_basis]
 
 
 def _normalized_coefficient_vector_or_none(vector: np.ndarray) -> np.ndarray | None:

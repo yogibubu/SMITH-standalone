@@ -52,7 +52,7 @@ python -m venv "$SMITH_ENV"
 source "$SMITH_ENV/bin/activate"
 python -m pip install --upgrade pip
 python -m pip install \
-  "smith-sonic @ git+https://github.com/yogibubu/Smith.git@v0.1.0rc7#subdirectory=standalone"
+  "smith-sonic @ git+https://github.com/yogibubu/SMITH-standalone.git@v0.1.0rc8"
 ```
 
 The environment directory is selected by the installer.  The package contains
@@ -63,7 +63,7 @@ manuscript environment depend on later, unvalidated changes.
 For a local checkout:
 
 ```bash
-python -m pip install ./standalone
+python -m pip install .
 ```
 
 ## Run
@@ -73,6 +73,7 @@ a source checkout:
 
 ```bash
 smith-sonic example water water.xyzin
+smith-sonic example ag3 ag3.xyzin
 smith-sonic inspect water.xyzin
 smith-sonic example norbornane norbornane.xyzin
 smith-sonic example formic-acid-water formic-acid-water.xyzin

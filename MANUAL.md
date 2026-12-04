@@ -40,15 +40,15 @@ SMITH sources; no second repository or machine-specific path is needed.
 ```bash
 gh auth login
 gh auth setup-git
-export SMITH_CHECKOUT=/path/to/your/Smith
+export SMITH_CHECKOUT=/path/to/your/SMITH-standalone
 export SMITH_ENV=/path/to/your/smith-venv
-git clone https://github.com/yogibubu/Smith.git "$SMITH_CHECKOUT"
+git clone https://github.com/yogibubu/SMITH-standalone.git "$SMITH_CHECKOUT"
 cd "$SMITH_CHECKOUT"
-git switch --detach v0.1.0rc7
+git switch --detach v0.1.0rc8
 python3 -m venv "$SMITH_ENV"
 source "$SMITH_ENV/bin/activate"
 python -m pip install --upgrade pip
-python -m pip install ./standalone
+python -m pip install .
 ```
 
 Replace the two `/path/to/your/...` values with directories chosen by the user.

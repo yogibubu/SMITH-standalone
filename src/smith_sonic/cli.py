@@ -56,9 +56,11 @@ PRESERVED_STANDALONE_SECTIONS = (
 )
 PROVENANCE_SCHEMA = "smith.sonic.standalone.v1"
 IMPLEMENTATION_REVISION = "bc6d62140aab5fbcef8dd6fa7bc6c468debba69a"
+SYMMETRY_PROJECTION_REVISION = "795ead485cf98cd4b04adc13fd0ec5beea102149"
 DEFAULT_G16_ROUTE = "#p hf/sto-3g opt=(readallgic,calcfc,maxcycle=80)"
 EXAMPLES = {
     "water": ("water.smith.xyz", False),
+    "ag3": ("ag3_d3h.smith.xyz", False),
     "norbornane": ("norbornane.smith.xyz", False),
     "formic-acid-water": ("formic_acid_water.smith.xyz", False),
     "water-dimer": ("water_dimer.smith.xyz", False),
@@ -111,6 +113,7 @@ def _build(args: argparse.Namespace) -> int:
             f"SCHEMA {PROVENANCE_SCHEMA}",
             f"SMITH_VERSION {__version__}",
             f"IMPLEMENTATION_REVISION {IMPLEMENTATION_REVISION}",
+            f"SYMMETRY_PROJECTION_REVISION {SYMMETRY_PROJECTION_REVISION}",
             f"PERCEPTION_PROFILE {profile}",
             f"FRAGMENT_PROFILE {fragment_profile}",
             "STATE_INTERFACE TOPOLOGY_OR_PRIMITIVES_OR_CARTESIAN",
